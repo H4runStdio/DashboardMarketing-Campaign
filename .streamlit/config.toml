@@ -1,0 +1,85 @@
+# Tema dashboard: navy, emas, biru muda
+
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#1C4278"
+backgroundColor = "#EAF5FC"
+secondaryBackgroundColor = "#F2F8FD"
+textColor = "#1E2B45"
+linkColor = "#1C4278"
+borderColor = "#D3E3F1"
+dataframeBorderColor = "#E3ECF5"
+dataframeHeaderBackgroundColor = "#E1F4FD"
+showWidgetBorder = true
+baseRadius = "10px"
+buttonRadius = "999px"
+baseFontSize = 14
+font = "Avenir Next LT Pro, Metropolis, Segoe UI, sans-serif"
+codeFont = "Consolas, monospace"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+headingFontSizes = ["1.715rem", "1.143rem", "1rem"]
+greenColor = "#1E8E5A"
+yellowColor = "#D99A00"
+redColor = "#C0392B"
+blueColor = "#1C4278"
+chartCategoricalColors = ["#1C4278", "#FDB714", "#3798D4", "#9CC9EE", "#7F8FA6", "#0E2650"]
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-Light.otf"
+weight = 300
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-Regular.otf"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-RegularItalic.otf"
+weight = 400
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-Medium.otf"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-SemiBold.otf"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-Bold.otf"
+weight = 700
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Metropolis"
+url = "app/static/fonts/Metropolis-BoldItalic.otf"
+weight = 700
+style = "italic"
+
+[theme.sidebar]
+backgroundColor = "#102A57"
+secondaryBackgroundColor = "#1C4278"
+textColor = "#D5E3F5"
+primaryColor = "#9CC9EE"
+borderColor = "#2B4A7E"
+linkColor = "#FFFFFF"
