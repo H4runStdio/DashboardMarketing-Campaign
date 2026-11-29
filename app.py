@@ -391,6 +391,80 @@ def hal_segmen():
         catatan("Hasil aturan target merupakan estimasi dari kampanye sebelumnya dan perlu diuji pada kampanye berikutnya.")
 
 
+# Rekomendasi disusun dari seluruh pelanggan (bukan hasil filter). Angka target adalah usulan.
+REKOMENDASI_UMUM = [
+    ["Ganti kampanye massal dengan kampanye kepada pelanggan yang pernah menerima penawaran kampanye 1 sampai 5.",
+     "Response rate aturan ini jauh di atas kampanye massal, dengan kontak yang jauh lebih sedikit.",
+     "Response rate minimal 30% dan menjangkau minimal 50% responden."],
+    ["Jalankan kampanye berikutnya sebagai A/B test: sisihkan secara acak 15% pelanggan target sebagai kelompok kontrol.",
+     "Belanja penerima kampanye lebih besar, tetapi sebab-akibatnya belum terbukti.",
+     "Selisih belanja 3 bulan antarkelompok diuji pada taraf signifikansi 5%."],
+    ["Lengkapi pencatatan data: tanggal dan biaya tiap kampanye, harga dan margin, serta validasi saat input.",
+     "Tanpa data ini dampak kampanye dan keuntungan tidak dapat dihitung, dan ada isian yang tidak wajar.",
+     "Tanggal dan biaya tercatat pada setiap kampanye berikutnya."],
+]
+REKOMENDASI_SEGMEN = {
+    "Bernilai Tinggi": (
+        "Pertahankan: program loyalitas dan bundling Wines serta Meat lewat katalog dan toko, tanpa diskon besar.",
+        "Penyumbang belanja terbesar dan paling responsif. Porsi pembelian diskonnya paling kecil.",
+        "Minimal 90% tetap berbelanja dan median belanja naik 10% dalam 6 bulan.",
+        "Pelanggan aktif dan median belanja, dibanding 6 bulan sebelumnya."),
+    "Menengah": (
+        "Kembangkan: paket Wines di toko dan web; kontak berbayar diprioritaskan ke yang pernah menerima penawaran.",
+        "Penyumbang belanja kedua dengan porsi Wines terbesar, tetapi respons kampanyenya rendah.",
+        "Response rate segmen minimal 20% dan median belanja naik 5% dalam 6 bulan.",
+        "Response rate kampanye berikutnya dan median belanja."),
+    "Sensitif Diskon": (
+        "Kendalikan diskon: batasi besaran diskon dan uji penawaran paket keluarga lewat web.",
+        "Anak paling banyak, paling sering memakai diskon dan web, respons di atas rata-rata.",
+        "Porsi pembelian diskon turun dari median 45% menjadi maksimal 35% tanpa penurunan median belanja (6 bulan).",
+        "Porsi pembelian diskon dan median belanja."),
+    "Bernilai Rendah": (
+        "Hemat biaya: hentikan kontak berbayar, kecuali yang pernah menerima penawaran; selebihnya email atau web.",
+        "Jumlah pelanggan terbanyak, tetapi nilai belanja dan respons paling kecil.",
+        "Rata-rata pembelian web naik 20% dalam 6 bulan.",
+        "Jumlah pembelian web, dibanding 6 bulan sebelumnya."),
+}
+
+
+def hal_rekomendasi():
+    kepala("Rekomendasi", "Strategi Pemasaran", "Rekomendasi umum dan rekomendasi khusus tiap segmen")
+    dr = df.dropna(subset=["Response"])
+    m = dr["Total_Cmp"] >= 1
+    panel("Dasar rekomendasi umum", "Dihitung dari seluruh pelanggan", [
+        ("Response rate kampanye massal", persen(dr["Response"].mean()), f"{angka(len(dr))} pelanggan dihubungi", False),
+        ("Response rate aturan target", persen(dr.loc[m, "Response"].mean()), f"{angka(m.sum())} pelanggan dihubungi", True),
+        ("Kontak berkurang", persen(1 - m.mean()), "dibanding kampanye massal", False),
+        ("Responden terjangkau", persen(dr.loc[m, "Response"].sum() / dr["Response"].sum()), "dari seluruh responden", False)])
+    with kartu("rek_umum"):
+        judul("Rekomendasi umum", "Berlaku untuk seluruh pelanggan")
+        tabel(["No", "Rekomendasi", "Alasan dari data", "Target (usulan)"],
+              [[str(i + 1)] + r for i, r in enumerate(REKOMENDASI_UMUM)], teks=True)
+
+    pilih = [s for s in SEGMEN if s in set(d["Segmen"])]
+    total = df["Total_Belanja"].sum()
+    for i in range(0, len(pilih), 2):
+        kolom = sejajar(f"rek{i}")
+        for wadah, s in zip(kolom, pilih[i:i + 2]):
+            x = df[df["Segmen"] == s]
+            xr = x.dropna(subset=["Response"])
+            tindakan, alasan, target, ukur = REKOMENDASI_SEGMEN[s]
+            pernah = xr["Total_Cmp"] >= 1
+            with wadah, kartu(f"rek_seg_{SEGMEN.index(s)}"):
+                judul(f"Segmen {s}",
+                      f"{angka(len(x))} pelanggan ({persen(len(x) / len(df))}), {persen(x['Total_Belanja'].sum() / total)} nilai belanja")
+                tabel(["Uraian", "Isi"], [
+                    ["Tindakan", tindakan],
+                    ["Alasan", alasan],
+                    ["Angka dasar", f"Median belanja {angka(x['Total_Belanja'].median())}; response rate {persen(xr['Response'].mean())}; "
+                                    f"pernah menerima penawaran {angka(pernah.sum())} pelanggan "
+                                    f"(response rate {persen(xr.loc[pernah, 'Response'].mean())})"],
+                    ["Target (usulan)", target],
+                    ["Cara mengukur", ukur]], teks=True)
+    catatan("Angka target adalah usulan yang perlu disepakati manajemen dan diuji pada kampanye berikutnya. "
+            "Filter Segmen menentukan kartu segmen yang ditampilkan.")
+
+
 def hal_catatan():
     kepala("Catatan", "Definisi dan Keterbatasan", "Definisi KPI, asal data, dan batas kesimpulan")
     a, b = sejajar("catat1")
@@ -426,6 +500,7 @@ HALAMAN = [st.Page(hal_ringkasan, title="Ringkasan", default=True),
            st.Page(hal_promotion, title="Promotion", url_path="promotion"),
            st.Page(hal_place, title="Place", url_path="place"),
            st.Page(hal_segmen, title="Segmen dan target", url_path="segmen"),
+           st.Page(hal_rekomendasi, title="Rekomendasi", url_path="rekomendasi"),
            st.Page(hal_catatan, title="Catatan", url_path="catatan")]
 pg = st.navigation(HALAMAN, position="hidden")
 
